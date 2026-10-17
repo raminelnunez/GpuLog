@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GpuLog.Core/GpuLog.Core.csproj" />
+    <Project Path="src/GpuLog.Service/GpuLog.Service.csproj" />
+    <Project Path="src/GpuLog.Viewer/GpuLog.Viewer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GpuLog.Core.Tests/GpuLog.Core.Tests.csproj" />
+  </Folder>
+</Solution>

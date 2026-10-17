@@ -1,0 +1,42 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="GpuLog.Viewer.App"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+    <Style Selector="Border.banner">
+      <Setter Property="Padding" Value="16"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="#F0FDF4"/>
+      <Setter Property="BorderBrush" Value="#86EFAC"/>
+    </Style>
+    <Style Selector="Border.banner.compute">
+      <Setter Property="Background" Value="#FFF7ED"/>
+      <Setter Property="BorderBrush" Value="#FDBA74"/>
+    </Style>
+    <Style Selector="Border.banner.graphics">
+      <Setter Property="Background" Value="#EFF6FF"/>
+      <Setter Property="BorderBrush" Value="#93C5FD"/>
+    </Style>
+    <Style Selector="Border.banner.error">
+      <Setter Property="Background" Value="#FEF2F2"/>
+      <Setter Property="BorderBrush" Value="#FCA5A5"/>
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="28"/>
+      <Setter Property="BoxShadow" Value="0 8 24 0 #14000000"/>
+    </Style>
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="28"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="#64748B"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </Application.Styles>
+</Application>
