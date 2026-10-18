@@ -1,0 +1,154 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GpuLog.Viewer"
+        xmlns:controls="using:GpuLog.Viewer.Controls"
+        xmlns:dataGrid="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+        x:Class="GpuLog.Viewer.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="GpuLog"
+        Width="1140"
+        Height="780"
+        MinWidth="920"
+        MinHeight="620"
+        Background="#F3F5F7"
+        WindowStartupLocation="CenterScreen">
+  <Grid>
+    <Grid IsVisible="{Binding ShowMain}" Margin="20" RowDefinitions="Auto,*,Auto">
+      <Border x:Name="Banner" Classes="banner">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding Banner}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding StatusLine}" Classes="muted" FontSize="13"/>
+        </StackPanel>
+      </Border>
+
+      <TabControl Grid.Row="1" Margin="0,16,0,0" SelectedIndex="{Binding SelectedTab, Mode=TwoWay}">
+        <TabItem Header="Now">
+          <Grid RowDefinitions="Auto,Auto,*" Margin="0,12,0,0">
+            <TextBlock Classes="muted" Text="Compute held near the top for a long time is what mining looks like. Games usually show 3D. Video playback shows Video."/>
+            <CheckBox Grid.Row="1" Margin="0,10,0,8" Content="Show programs under 5%" IsChecked="{Binding ShowLightUse, Mode=TwoWay}"/>
+            <Panel Grid.Row="2">
+              <dataGrid:DataGrid x:Name="LiveGrid"
+                                 ItemsSource="{Binding LiveRows}"
+                                 SelectedItem="{Binding SelectedLive, Mode=TwoWay}"
+                                 IsVisible="{Binding HasLiveRows}"
+                                 AutoGenerateColumns="False"
+                                 IsReadOnly="True"
+                                 CanUserReorderColumns="False"
+                                 CanUserResizeColumns="True"
+                                 CanUserSortColumns="True"
+                                 GridLinesVisibility="Horizontal"
+                                 BorderThickness="1"
+                                 BorderBrush="#E2E8F0"
+                                 Sorting="OnLiveSorting">
+                <dataGrid:DataGrid.Columns>
+                  <dataGrid:DataGridTextColumn Header="Program" Binding="{Binding Name}" SortMemberPath="Name" Width="160"/>
+                  <dataGrid:DataGridTextColumn Header="GPU" Binding="{Binding GpuText}" SortMemberPath="GpuPercent" Width="80"/>
+                  <dataGrid:DataGridTextColumn Header="Engine" Binding="{Binding Engine}" SortMemberPath="Engine" Width="90"/>
+                  <dataGrid:DataGridTextColumn Header="Video memory" Binding="{Binding Memory}" SortMemberPath="DedicatedBytes" Width="120"/>
+                  <dataGrid:DataGridTextColumn Header="Running for" Binding="{Binding RunningFor}" SortMemberPath="RunningTicks" Width="150"/>
+                  <dataGrid:DataGridTextColumn Header="Path" Binding="{Binding Path}" SortMemberPath="Path" Width="*"/>
+                </dataGrid:DataGrid.Columns>
+              </dataGrid:DataGrid>
+              <TextBlock Text="{Binding LiveEmptyText}"
+                         IsVisible="{Binding !HasLiveRows}"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         Classes="muted"/>
+            </Panel>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="History">
+          <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+            <TextBlock Classes="muted" Text="Each row is a stretch where a program stayed on the GPU."/>
+            <Panel Grid.Row="1" Margin="0,8,0,0">
+              <dataGrid:DataGrid x:Name="HistoryGrid"
+                                 ItemsSource="{Binding HistoryRows}"
+                                 SelectedItem="{Binding SelectedHistory, Mode=TwoWay}"
+                                 IsVisible="{Binding HasHistoryRows}"
+                                 AutoGenerateColumns="False"
+                                 IsReadOnly="True"
+                                 CanUserReorderColumns="False"
+                                 CanUserResizeColumns="True"
+                                 CanUserSortColumns="True"
+                                 GridLinesVisibility="Horizontal"
+                                 BorderThickness="1"
+                                 BorderBrush="#E2E8F0"
+                                 Sorting="OnHistorySorting">
+                <dataGrid:DataGrid.Columns>
+                  <dataGrid:DataGridTextColumn Header="Program" Binding="{Binding Name}" SortMemberPath="Name" Width="160"/>
+                  <dataGrid:DataGridTextColumn Header="Started" Binding="{Binding StartedText}" SortMemberPath="StartedSort" Width="140"/>
+                  <dataGrid:DataGridTextColumn Header="Ended" Binding="{Binding EndedText}" SortMemberPath="EndedSort" Width="140"/>
+                  <dataGrid:DataGridTextColumn Header="Length" Binding="{Binding LengthText}" SortMemberPath="LengthTicks" Width="150"/>
+                  <dataGrid:DataGridTextColumn Header="Peak" Binding="{Binding PeakText}" SortMemberPath="PeakGpu" Width="80"/>
+                  <dataGrid:DataGridTextColumn Header="Average" Binding="{Binding AverageText}" SortMemberPath="AverageGpu" Width="90"/>
+                  <dataGrid:DataGridTextColumn Header="Engine" Binding="{Binding Engine}" SortMemberPath="Engine" Width="90"/>
+                  <dataGrid:DataGridTextColumn Header="Path" Binding="{Binding Path}" SortMemberPath="Path" Width="*"/>
+                </dataGrid:DataGrid.Columns>
+              </dataGrid:DataGrid>
+              <TextBlock Text="No GPU stretches have been recorded yet."
+                         IsVisible="{Binding !HasHistoryRows}"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         Classes="muted"/>
+            </Panel>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Settings">
+          <ScrollViewer Margin="0,12,0,0">
+            <StackPanel MaxWidth="640" HorizontalAlignment="Left" Spacing="14">
+              <TextBlock Classes="muted" Text="GpuLog flags a program when it stays this busy. The default catches a GPU that is nearly full for ten minutes."/>
+              <Grid ColumnDefinitions="240,140" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="12" VerticalAlignment="Center">
+                <TextBlock VerticalAlignment="Center" Text="Flag at or above (%)"/>
+                <NumericUpDown Grid.Column="1" Minimum="1" Maximum="100" Increment="5" FormatString="0" Value="{Binding FlagGpuPercent, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="For at least (minutes)"/>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="1440" Increment="1" FormatString="0" Value="{Binding FlagMinutes, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="Check every (seconds)"/>
+                <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="60" Increment="1" FormatString="0" Value="{Binding SampleIntervalSeconds, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="Keep history (days)"/>
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="1" Maximum="365" Increment="1" FormatString="0" Value="{Binding RetentionDays, Mode=TwoWay}"/>
+              </Grid>
+              <Button Content="Save" Command="{Binding SaveSettingsCommand}" HorizontalAlignment="Left" MinWidth="120"/>
+              <TextBlock Text="{Binding SettingsMessage}" Classes="muted"/>
+              <TextBlock Text="{Binding ServiceState}" FontWeight="SemiBold"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Install" Command="{Binding InstallCommand}" MinWidth="90"/>
+                <Button Content="Start" Command="{Binding StartCommand}" MinWidth="90"/>
+                <Button Content="Stop" Command="{Binding StopCommand}" MinWidth="90"/>
+                <Button Content="Uninstall" Command="{Binding UninstallCommand}" MinWidth="100"/>
+              </StackPanel>
+              <TextBlock Classes="muted" Text="Uninstall removes the service. The GPU history stays on this PC in ProgramData\GpuLog."/>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+
+      <Grid Grid.Row="2" IsVisible="{Binding ShowDetail}" ColumnDefinitions="*,280" Margin="0,12,0,0" Height="170">
+        <Border Background="White" CornerRadius="10" Padding="8" BorderBrush="#E2E8F0" BorderThickness="1">
+          <controls:UsageChart Points="{Binding ChartPoints}"/>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="6">
+          <TextBlock Text="{Binding DetailHeading}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Classes="muted" Text="Blue is overall GPU. Orange is Compute."/>
+          <TextBlock Text="{Binding DetailPath}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding DetailCommand}" TextWrapping="Wrap" MaxHeight="48"/>
+          <TextBlock Text="{Binding DetailAdapter}" Classes="muted"/>
+          <Button Content="Show in Explorer" Command="{Binding OpenFolderCommand}" IsVisible="{Binding HasDetailPath}" HorizontalAlignment="Left"/>
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <Border IsVisible="{Binding ShowInstall}" Background="#F3F5F7">
+      <Border Classes="card" MaxWidth="560" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="14">
+          <TextBlock Text="GpuLog" Classes="h1"/>
+          <TextBlock Text="See which programs are using the GPU." FontSize="18"/>
+          <TextBlock Classes="muted" Text="Install a small background service. It records GPU use on this PC only. Nothing is sent anywhere. Windows will ask you to approve once."/>
+          <Button Content="Install" Command="{Binding InstallCommand}" Classes="accent" HorizontalAlignment="Left" MinWidth="140" MinHeight="40" FontSize="16"/>
+          <TextBlock Text="{Binding InstallMessage}" Classes="muted"/>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>
