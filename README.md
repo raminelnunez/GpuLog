@@ -45,6 +45,8 @@ dotnet test
 ./build/publish.ps1
 ```
 
+On Windows, double-click `install.cmd` in the repo folder, then press Enter.
+
 `build/publish.ps1` writes a self-contained `artifacts\win-x64` folder with `GpuLog.exe` and `GpuLogService.exe`.
 
 The GPU counters and the Windows service can only run on Windows. The tests cover the counter parsing, the session log, and the sentences the window shows.
