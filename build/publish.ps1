@@ -22,6 +22,7 @@ foreach ($project in $projects) {
         -p:EnableCompressionInSingleFile=true `
         -p:DebugType=none `
         -p:DebugSymbols=false
+    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $project" }
 }
 
 Get-ChildItem -Path (Join-Path $root 'src') -Recurse -Filter '*.exe' |
@@ -29,4 +30,17 @@ Get-ChildItem -Path (Join-Path $root 'src') -Recurse -Filter '*.exe' |
     ForEach-Object { Copy-Item $_.FullName -Destination $out -Force }
 
 Write-Host "Published to $out"
-Write-Host "Give that folder to a Windows PC. Double-click GpuLog.exe and choose Install."
+
+# Build the one-file installer when NSIS is available.
+$makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+if (-not $makensis) {
+    $default = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+    if (Test-Path $default) { $makensis = $default }
+}
+if ($makensis) {
+    & $makensis /V2 (Join-Path $PSScriptRoot 'installer.nsi')
+    if ($LASTEXITCODE -ne 0) { throw 'makensis failed.' }
+    Write-Host "Installer: $(Join-Path $root 'artifacts\GpuLog-Setup.exe')"
+} else {
+    Write-Host 'NSIS not found, so GpuLog-Setup.exe was not built. Install it with: winget install NSIS.NSIS'
+}

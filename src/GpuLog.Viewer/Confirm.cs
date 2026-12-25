@@ -21,6 +21,7 @@ internal static class Confirm
         var window = new Window
         {
             Title = "GpuLog",
+            Icon = owner.Icon,
             Width = 460,
             Height = 190,
             CanResize = false,

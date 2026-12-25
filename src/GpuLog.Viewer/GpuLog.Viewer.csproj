@@ -4,11 +4,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>GpuLog</AssemblyName>
     <RootNamespace>GpuLog.Viewer</RootNamespace>
+    <ApplicationIcon>Assets\gpulog.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\gpulog.ico" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\GpuLog.Core\GpuLog.Core.csproj" />
     <PackageReference Include="Avalonia" />
