@@ -6,17 +6,17 @@ The log stays on this PC. Nothing is sent anywhere.
 
 ## Install
 
-You do not need to install .NET or any other runtime.
+You do not need to install .NET or any other runtime. Windows 10 x64, version 1809 or newer, is required. That is the version that reports GPU use per program.
 
-1. Unzip the folder.
-2. Double-click `GpuLog.exe`.
-3. Click **Install** and approve the Windows prompt.
+1. Download [GpuLog-Setup.exe](https://github.com/raminelnunez/GpuLog/releases/latest/download/GpuLog-Setup.exe).
+2. Double-click it and approve the Windows prompt.
+3. Click **Install**.
+
+The installer is not code-signed, so Windows may say **Windows protected your PC**. Click **More info**, then **Run anyway**.
 
 Windows starts the watcher with the PC. You can close the window. Open **GpuLog** from the Start menu whenever you want to look.
 
-The two programs in the folder are `GpuLog.exe` (the window) and `GpuLogService.exe` (the watcher). They already contain everything they need to run.
-
-Windows 10 x64, version 1809 or newer, is required. That is the version that reports GPU use per program.
+The green **Code** button on GitHub downloads the source code, not the app. Use the link above.
 
 ## How to read it
 
@@ -34,7 +34,7 @@ Programs under 5% are hidden until you turn on **Show programs under 5%**. Selec
 
 ## Uninstall
 
-Open GpuLog, go to **Settings**, and click **Uninstall**. The watcher is removed. The history stays in `C:\ProgramData\GpuLog` until you delete that folder.
+Open **Settings > Apps** in Windows and uninstall **GpuLog**, or open GpuLog, go to **Settings**, and click **Uninstall**. The history stays in `C:\ProgramData\GpuLog` until you delete that folder.
 
 ## Build
 
@@ -45,6 +45,8 @@ dotnet test
 ./build/publish.ps1
 ```
 
-`build/publish.ps1` writes a self-contained `artifacts\win-x64` folder with `GpuLog.exe` and `GpuLogService.exe`.
+`build/publish.ps1` writes a self-contained `artifacts\win-x64` folder with `GpuLog.exe` (the window) and `GpuLogService.exe` (the watcher). With [NSIS](https://nsis.sourceforge.io) installed, it also writes `artifacts\GpuLog-Setup.exe`.
+
+To publish a release, push a tag such as `v1.0.0`. GitHub Actions tests, builds and attaches `GpuLog-Setup.exe` to the release.
 
 The GPU counters and the Windows service can only run on Windows. The tests cover the counter parsing, the session log, and the sentences the window shows.

@@ -6,6 +6,7 @@
         x:Class="GpuLog.Viewer.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="GpuLog"
+        Icon="/Assets/gpulog.ico"
         Width="1140"
         Height="780"
         MinWidth="920"

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using GpuLog.Core;
+using Microsoft.Win32;
 
 namespace GpuLog.Service;
 
@@ -94,6 +95,10 @@ internal static class WindowsInstaller
             RunSc(ServiceControlCommands.Delete(), allowFailure: true);
         if (File.Exists(GpuPaths.StartMenuShortcut))
             File.Delete(GpuPaths.StartMenuShortcut);
+        // Entry added by GpuLog-Setup.exe under Settings > Apps.
+        Registry.LocalMachine.DeleteSubKeyTree(
+            @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\GpuLog",
+            throwOnMissingSubKey: false);
         ScheduleDirectoryDelete(GpuPaths.InstallDirectory);
         WatchFiles.WriteInstallLog(
             GpuPaths.InstallLogPath,
